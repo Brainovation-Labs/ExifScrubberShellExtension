@@ -1,0 +1,22 @@
+<Project>
+  <!-- Shared settings for every project in the solution. -->
+  <PropertyGroup>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <Version>1.0.0</Version>
+    <Company>EXIF Scrubber</Company>
+    <Product>EXIF Scrubber</Product>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <!-- Native binaries, the sparse package and the icon are collected here for the installer. -->
+    <StagingDir>$(RepoRoot)artifacts\staging\$(Configuration)\</StagingDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

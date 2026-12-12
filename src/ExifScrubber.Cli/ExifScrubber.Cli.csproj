@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Command line front end (exifscrub.exe). It is also the "Executable" the Windows 11 sparse package
+    declares, which gives the shell extension its package identity.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>exifscrub</AssemblyName>
+    <RootNamespace>ExifScrubber.Cli</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <ApplicationIcon>..\..\assets\ExifScrubber.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ExifScrubber.Core\ExifScrubber.Core.csproj" />
+  </ItemGroup>
+</Project>

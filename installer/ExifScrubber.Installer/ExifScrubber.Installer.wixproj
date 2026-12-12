@@ -1,0 +1,24 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+  <!--
+    Per-user MSI. Its project reference builds the SparsePackage project first, which publishes the
+    Native AOT binaries and the sparse package into $(StagingDir).
+    Opening this project in Visual Studio requires the "HeatWave" extension (FireGiant);
+    command line builds only need the .NET SDK.
+  -->
+  <PropertyGroup>
+    <OutputName>ExifScrubber-$(Version)-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- ICE91: per-user files are intentional (Scope=perUser). -->
+    <SuppressIces>ICE91</SuppressIces>
+    <DefineConstants>StagingDir=$(StagingDir);ProductVersion=$(Version)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="6.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Publishes the Native AOT binaries and builds the sparse package into $(StagingDir). -->
+    <ProjectReference Include="..\..\packaging\ExifScrubber.SparsePackage\ExifScrubber.SparsePackage.csproj" />
+  </ItemGroup>
+</Project>

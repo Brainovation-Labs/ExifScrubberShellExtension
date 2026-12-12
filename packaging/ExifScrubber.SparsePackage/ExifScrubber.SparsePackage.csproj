@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.134">
+  <!--
+    Distribution project. Building it:
+      1. publishes the Native AOT shell extension and CLI into $(StagingDir),
+      2. copies the icon there, and
+      3. packs AppxManifest.xml + Assets into the Windows 11 sparse package (ExifScrubber.ContextMenu.msix)
+         and signs it.
+    The installer project consumes $(StagingDir).
+
+    Signing: Windows only registers the package if it is signed by a certificate the PC trusts.
+    By default the build signs with the development certificate from tools\New-DevCertificate.ps1.
+    For distribution, pass your own certificate, e.g.
+      dotnet build -c Release -p:PackagePublisher="CN=Contoso, O=Contoso, C=US" -p:SigningCertificateSubject="Contoso"
+    PackagePublisher must equal the certificate's full subject.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackagePublisher Condition="'$(PackagePublisher)' == ''">CN=EXIF Scrubber Dev</PackagePublisher>
+    <SigningCertificateSubject Condition="'$(SigningCertificateSubject)' == ''">EXIF Scrubber Dev</SigningCertificateSubject>
+    <SigningTimestampUrl Condition="'$(SigningTimestampUrl)' == ''"></SigningTimestampUrl>
+    <SparsePackageFileName>ExifScrubber.ContextMenu.msix</SparsePackageFileName>
+    <PackageLayoutDir>$(BaseIntermediateOutputPath)layout\$(Configuration)\</PackageLayoutDir>
+    <WindowsKitsRoot Condition="'$(WindowsKitsRoot)' == ''">$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Kits\Installed Roots', 'KitsRoot10', null, RegistryView.Registry32, RegistryView.Default))</WindowsKitsRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Build ordering only; the binaries are published by the StageDistribution target. -->
+    <ProjectReference Include="..\..\src\ExifScrubber.ShellExtension\ExifScrubber.ShellExtension.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\ExifScrubber.Cli\ExifScrubber.Cli.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="AppxManifest.xml" />
+    <PackageAsset Include="Assets\*.png" />
+    <MakeAppxCandidate Include="$(WindowsKitsRoot)bin\10.*\x64\makeappx.exe" />
+    <SignToolCandidate Include="$(WindowsKitsRoot)bin\10.*\x64\signtool.exe" />
+  </ItemGroup>
+
+  <Target Name="StageDistribution" AfterTargets="Build" DependsOnTargets="PublishNativeBinaries;PackSparsePackage" />
+
+  <Target Name="PublishNativeBinaries">
+    <MSBuild Projects="..\..\src\ExifScrubber.ShellExtension\ExifScrubber.ShellExtension.csproj;..\..\src\ExifScrubber.Cli\ExifScrubber.Cli.csproj"
+             Targets="Publish"
+             Properties="Configuration=$(Configuration);SelfContained=true;PublishDir=$(StagingDir)" />
+  </Target>
+
+  <Target Name="PackSparsePackage" Inputs="$(MSBuildProjectFile);AppxManifest.xml;Register-ContextMenu.ps1;@(PackageAsset)" Outputs="$(StagingDir)$(SparsePackageFileName)">
+    <PropertyGroup>
+      <MakeAppxExe>%(MakeAppxCandidate.FullPath)</MakeAppxExe>
+      <SignToolExe>%(SignToolCandidate.FullPath)</SignToolExe>
+      <_Manifest>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\AppxManifest.xml').Replace('__VERSION__', '$(Version).0').Replace('__PUBLISHER__', '$(PackagePublisher)'))</_Manifest>
+      <_TimestampArgs Condition="'$(SigningTimestampUrl)' != ''">/tr &quot;$(SigningTimestampUrl)&quot; /td SHA256</_TimestampArgs>
+    </PropertyGroup>
+    <Error Condition="'$(MakeAppxExe)' == '' Or !Exists('$(MakeAppxExe)') Or !Exists('$(SignToolExe)')" Text="makeappx.exe or signtool.exe was not found. Install the Windows 10/11 SDK (Visual Studio Installer, 'Windows 11 SDK')." />
+
+    <RemoveDir Directories="$(PackageLayoutDir)" />
+    <WriteLinesToFile File="$(PackageLayoutDir)AppxManifest.xml" Lines="$([MSBuild]::Escape($(_Manifest)))" Overwrite="true" Encoding="utf-8" />
+    <Copy SourceFiles="@(PackageAsset)" DestinationFolder="$(PackageLayoutDir)Assets" />
+    <MakeDir Directories="$(StagingDir)" />
+    <Copy SourceFiles="Register-ContextMenu.ps1" DestinationFolder="$(StagingDir)" />
+    <!-- /nv: a sparse package intentionally references files that live outside the package. -->
+    <Exec Command="&quot;$(MakeAppxExe)&quot; pack /o /nv /d &quot;$(PackageLayoutDir.TrimEnd('\'))&quot; /p &quot;$(StagingDir)$(SparsePackageFileName)&quot;" StandardOutputImportance="low" />
+    <Exec Command="&quot;$(SignToolExe)&quot; sign /fd SHA256 /s My /n &quot;$(SigningCertificateSubject)&quot; $(_TimestampArgs) &quot;$(StagingDir)$(SparsePackageFileName)&quot;"
+          StandardOutputImportance="low" ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="_SignExitCode" />
+    </Exec>
+    <Delete Condition="'$(_SignExitCode)' != '0'" Files="$(StagingDir)$(SparsePackageFileName)" />
+    <Error Condition="'$(_SignExitCode)' != '0'" Text="Could not sign the sparse package with the certificate '$(SigningCertificateSubject)' from Cert:\CurrentUser\My. For development run tools\New-DevCertificate.ps1 (see README), or pass -p:SigningCertificateSubject=... and -p:PackagePublisher=... for your own certificate." />
+    <Message Importance="high" Text="Sparse package -> $(StagingDir)$(SparsePackageFileName)" />
+  </Target>
+</Project>

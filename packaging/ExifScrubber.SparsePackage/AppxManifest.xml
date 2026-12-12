@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sparse package ("package with external location") for Windows 11.
+  It contains only this manifest and the logos; the binaries stay in the install folder
+  (the external location). Registering it gives the shell extension package identity, which
+  is what lets an IExplorerCommand appear in the Windows 11 top-level context menu.
+
+  __VERSION__ and __PUBLISHER__ are replaced at build time. Windows 11 only registers this package
+  when it is signed by a certificate the PC trusts, and Publisher must equal that certificate's
+  subject. See the PackagePublisher / SigningCertificateSubject properties in the .csproj and
+  tools/New-DevCertificate.ps1.
+
+  The CLSID must match ShellExtensionIdentity.CommandClsid.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  IgnorableNamespaces="uap uap10 rescap desktop4 desktop5 com">
+
+  <Identity
+    Name="ExifScrubber.ContextMenu"
+    Publisher="__PUBLISHER__"
+    Version="__VERSION__"
+    ProcessorArchitecture="neutral" />
+
+  <Properties>
+    <DisplayName>EXIF Scrubber</DisplayName>
+    <PublisherDisplayName>EXIF Scrubber</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+  </Properties>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+
+  <Applications>
+    <Application Id="ExifScrubber" Executable="exifscrub.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
+      <uap:VisualElements
+        AppListEntry="none"
+        DisplayName="EXIF Scrubber"
+        Description="Removes EXIF, IPTC and XMP metadata from images."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+
+      <Extensions>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop5:ItemType Type=".jpg"><desktop5:Verb Id="RemoveMetadata" Clsid="2585785B-B0AD-471F-82EE-D755CFDB59F3" /></desktop5:ItemType>
+            <desktop5:ItemType Type=".jpeg"><desktop5:Verb Id="RemoveMetadata" Clsid="2585785B-B0AD-471F-82EE-D755CFDB59F3" /></desktop5:ItemType>
+            <desktop5:ItemType Type=".jpe"><desktop5:Verb Id="RemoveMetadata" Clsid="2585785B-B0AD-471F-82EE-D755CFDB59F3" /></desktop5:ItemType>
+            <desktop5:ItemType Type=".jfif"><desktop5:Verb Id="RemoveMetadata" Clsid="2585785B-B0AD-471F-82EE-D755CFDB59F3" /></desktop5:ItemType>
+            <desktop5:ItemType Type=".png"><desktop5:Verb Id="RemoveMetadata" Clsid="2585785B-B0AD-471F-82EE-D755CFDB59F3" /></desktop5:ItemType>
+            <desktop5:ItemType Type=".webp"><desktop5:Verb Id="RemoveMetadata" Clsid="2585785B-B0AD-471F-82EE-D755CFDB59F3" /></desktop5:ItemType>
+            <desktop5:ItemType Type=".tif"><desktop5:Verb Id="RemoveMetadata" Clsid="2585785B-B0AD-471F-82EE-D755CFDB59F3" /></desktop5:ItemType>
+            <desktop5:ItemType Type=".tiff"><desktop5:Verb Id="RemoveMetadata" Clsid="2585785B-B0AD-471F-82EE-D755CFDB59F3" /></desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="EXIF Scrubber context menu">
+              <com:Class Id="2585785B-B0AD-471F-82EE-D755CFDB59F3" Path="ExifScrubber.ShellExtension.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>
