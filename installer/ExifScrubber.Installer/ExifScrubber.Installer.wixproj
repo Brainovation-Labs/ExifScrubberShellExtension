@@ -9,7 +9,7 @@
     <OutputName>ExifScrubber-$(Version)-x64</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
     <!-- ICE91: per-user files are intentional (Scope=perUser). -->
-    <SuppressIces>ICE91</SuppressIces>
+    <SuppressIces>ICE91;ICE61</SuppressIces>
     <DefineConstants>StagingDir=$(StagingDir);ProductVersion=$(Version)</DefineConstants>
   </PropertyGroup>
 

@@ -1,0 +1,51 @@
+# Code style for the whole repository. Visual Studio, Rider, VS Code and `dotnet format` all read this file,
+# so Format Document (Ctrl+K, Ctrl+D) and Code Cleanup produce the same layout everywhere.
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+tab_width = 2
+
+# Markdown uses trailing spaces as hard line breaks and its own list indentation.
+[*.md]
+trim_trailing_whitespace = false
+
+# Visual Studio rewrites the solution file with tabs every time it saves it, so do not fight it.
+[*.sln]
+indent_style = tab
+tab_width = 4
+
+[*.cs]
+# Braces: every opening brace stays on the line that introduces the block (1TBS), including else, catch and finally.
+csharp_new_line_before_open_brace = none
+csharp_new_line_before_else = false
+csharp_new_line_before_catch = false
+csharp_new_line_before_finally = false
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+csharp_new_line_between_query_expression_clauses = true
+
+# Indentation
+csharp_indent_block_contents = true
+csharp_indent_braces = false
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_indent_labels = one_less_than_current
+
+# Types: always spell out the type of a local ("string path = ...", never "var path = ..."), so the code reads
+# the same in a diff or on GitHub as it does in the IDE. Target-typed new() keeps that from becoming repetitive:
+#   List<string> names = new();
+csharp_style_var_for_built_in_types = false:warning
+csharp_style_var_when_type_is_apparent = false:warning
+csharp_style_var_elsewhere = false:warning
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+dotnet_diagnostic.IDE0007.severity = none
+dotnet_diagnostic.IDE0008.severity = warning
+
+# Formatting drift. Directory.Build.props enforces these rules at build time, so Format Document (Ctrl+K, Ctrl+D)
+# or "dotnet format" fixes a build that fails on IDE0055.
+dotnet_diagnostic.IDE0055.severity = warning

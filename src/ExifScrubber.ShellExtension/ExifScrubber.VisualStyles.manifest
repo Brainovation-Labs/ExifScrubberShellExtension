@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!--
+  Activated by UI/VisualStylesScope.cs around the error dialog so its controls use Common Controls 6 (the current
+  Windows look). The host processes (dllhost.exe, explorer.exe) have manifests of their own that this DLL cannot
+  change, so it brings this one along. It must sit next to ExifScrubber.ShellExtension.dll.
+-->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*" />
+    </dependentAssembly>
+  </dependency>
+</assembly>
